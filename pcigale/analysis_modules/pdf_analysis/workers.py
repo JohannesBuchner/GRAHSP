@@ -269,7 +269,7 @@ def analysis(idx, obs):
     model_fluxes *= norm_facts[:, np.newaxis]
 
     # χ² of the comparison of each model to each observation.
-    if lim_flag is True:
+    if lim_flag:
         # This mask selects the filter(s) for which measured fluxes are given
         # i.e., when (obs_flux is >=0. and obs_errors>=0.) and lim_flag=True
         mask_data = (obs_errors >= tolerance)
