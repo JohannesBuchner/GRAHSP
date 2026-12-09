@@ -267,7 +267,10 @@ def complete_obs_table(obs_table, used_columns, filter_list, tolerance,
                     index=obs_table.colnames.index(name)+1
                 )
             else:
-                obs_table[name_err] = np.zeros(len(obs_table))
+                # Ignore the error column that was not selected: -9999 makes
+                # adjust_errors() apply the default error, as when the column
+                # is absent. Zeros would be taken as upper limits.
+                obs_table[name_err] = -9999. * np.ones(len(obs_table))
 
         obs_table[name_err] = adjust_errors(obs_table[name],
                                             obs_table[name_err],
