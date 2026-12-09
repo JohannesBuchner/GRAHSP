@@ -62,29 +62,36 @@ class SfhQuench(CreationModule):
         quenching_factor = float(self.parameters["quenching_factor"])
         normalise = (self.parameters["normalise"].lower() == "true")
 
-        # Read the star formation history of the SED
-        time, sfr = sed.sfh
+        # Read the star formation history of the SED. It is sampled on a
+        # regular grid with a step of AGE_LAPSE Myr.
+        sfr = sed.sfh
 
-        # We assume the time in the star formation history is evenly spaced to
-        # compute the reverse index (i.e. from the end of the array) of the SFH
-        # step corresponding to the quenching age.
-        # We make the computation only if the quenching age and the quenching
-        # factor are not 0.
-        if quenching_age and quenching_factor:
-            age_lapse = time[1] - time[0]
-            quenching_idx = np.int(quenching_age/age_lapse)
+        # Reverse index (i.e. from the end of the array) of the SFH step
+        # corresponding to the quenching age. We make the computation only if
+        # this index and the quenching factor are not 0.
+        quenching_idx = int(quenching_age / AGE_LAPSE)
+        if quenching_idx > 0 and quenching_factor:
+            if quenching_idx >= sfr.size:
+                raise ValueError("The quenching age ({} Myr) must be smaller "
+                                 "than the age of the star formation history "
+                                 "({} Myr).".format(quenching_age,
+                                                    sfr.size * AGE_LAPSE))
             sfr[-quenching_idx:] = sfr[-quenching_idx] * (
                 1 - quenching_factor)
 
             # Compute the galaxy mass and normalise the SFH to 1 solar mass
             # produced if asked to.
-            galaxy_mass = np.trapezoid(sfr, time) * 1e6
+            galaxy_mass = np.trapezoid(sfr, dx=AGE_LAPSE) * 1e6
             if normalise:
                 sfr = sfr / galaxy_mass
                 galaxy_mass = 1.
 
-            sed.sfh = (time, sfr)
+            sed.sfh = sfr
             sed.add_info("galaxy_mass", galaxy_mass, True, force=True)
+            # sfhdelayed reports the mass formed as sfh.integrated
+            if "sfh.integrated" in sed.info:
+                sed.add_info("sfh.integrated", np.sum(sfr) * 1e6, True,
+                             force=True)
 
         sed.add_module(self.name, self.parameters)
 

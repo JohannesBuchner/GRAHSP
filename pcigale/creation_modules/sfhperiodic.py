@@ -114,7 +114,7 @@ class SfhPeriodic(CreationModule):
 
         sed.add_module(self.name, self.parameters)
 
-        sed.sfh = (self.time_grid, self.sfr)
+        sed.sfh = self.sfr
         sed.add_info("galaxy_mass", self.galaxy_mass, True)
         sed.add_info("sfh.type_bursts", self.type_bursts)
         sed.add_info("sfh.delta_bursts", self.delta_bursts)
