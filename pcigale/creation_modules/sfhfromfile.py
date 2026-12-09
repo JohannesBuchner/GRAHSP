@@ -75,9 +75,11 @@ class SfhFromFile(CreationModule):
         age = int(self.parameters['age'])
         normalise = (self.parameters["normalise"].lower() == "true")
 
-        # We cut the SFH to the desired age.
-        sfr = sfr[time_grid <= age]
-        time_grid = time_grid[time_grid <= age]
+        # SED.sfh expects the SFR on a regular 1 Myr grid, so we resample the
+        # tabulated SFH onto one, up to the desired age.
+        new_time_grid = np.arange(1, age + 1)
+        sfr = np.interp(new_time_grid, time_grid, sfr)
+        time_grid = new_time_grid
 
         # Compute the galaxy mass and normalise the SFH to 1 solar mass
         # produced if asked to.
@@ -87,7 +89,7 @@ class SfhFromFile(CreationModule):
             galaxy_mass = 1.
 
         sed.add_module(self.name, self.parameters)
-        sed.sfh = (time_grid, sfr)
+        sed.sfh = sfr
         sed.add_info("galaxy_mass", galaxy_mass, True)
         sed.add_info("sfh.id", sfr_column_number+1)
 

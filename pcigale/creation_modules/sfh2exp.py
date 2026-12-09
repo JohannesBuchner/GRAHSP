@@ -116,7 +116,7 @@ class Sfh2Exp(CreationModule):
         sed.add_module(self.name, self.parameters)
 
         # Add the sfh and the output parameters to the SED.
-        sed.sfh = (time_grid, sfr)
+        sed.sfh = sfr
         sed.add_info("galaxy_mass", galaxy_mass, True)
         sed.add_info("sfh.tau_main", tau_main)
         sed.add_info("sfh.tau_burst", tau_burst)
