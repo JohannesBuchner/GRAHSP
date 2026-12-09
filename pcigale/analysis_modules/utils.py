@@ -43,7 +43,7 @@ class ParametersHandler(object):
         self.parameters = [self._param_dict_combine(dictionary)
                            for dictionary in params]
         self.shape = tuple(len(parameter) for parameter in self.parameters)
-        self.size = int(np.product(self.shape))
+        self.size = int(np.prod(self.shape))
 
     def _param_dict_combine(self, dictionary):
         """Given a dictionary associating to each key an array, returns all the
