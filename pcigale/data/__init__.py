@@ -384,7 +384,7 @@ class Database(object):
         TODO: It would be better to wrap the database use inside a context
         manager.
         """
-        self.session.close_all()
+        self.session.close()
 
     def add_m2005(self, ssp_m2005):
         """
