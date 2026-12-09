@@ -25,6 +25,7 @@ from pcigale.data import (Database, Filter, M2005, BC03, Fritz2006,
                           NebularContinuum, 
                           NetzerDisk, Pacifici2012Gal, MorNetzer2012Torus, FeII, MorNetzerEmLines,
                           AttenuationLaw)
+from sqlalchemy.orm import close_all_sessions
 
 
 def read_bc03_ssp(filename):
@@ -1065,7 +1066,7 @@ def build_base(speed):
     print("\nDONE\n")
     print('#' * 78)
 
-    base.session.close_all()
+    close_all_sessions()
 
 if __name__ == '__main__':
     build_base(speed=int(os.environ.get('SPEED', '1')))
