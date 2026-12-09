@@ -265,7 +265,7 @@ def analysis(idx, obs):
         for imod in range(len(model_fluxes)):
             norm_facts[imod] = optimize.root(dchi2_over_ds2, norm_facts[imod],
                                                args=(obs_fluxes, obs_errors,
-                                                     model_fluxes[imod, :])).x
+                                                     model_fluxes[imod, :])).x[0]
     model_fluxes *= norm_facts[:, np.newaxis]
 
     # χ² of the comparison of each model to each observation.
@@ -326,7 +326,7 @@ def analysis(idx, obs):
         gbl_previous_idx = wz[0][wvalid[0][best_index]]
 
         sed = gbl_warehouse.get_sed(gbl_params.modules,
-                                    gbl_params.from_index([wz[0][wvalid[0][best_index]]]))
+                                    gbl_params.from_index(wz[0][wvalid[0][best_index]]))
 
         # We correct the mass-dependent parameters
         for key in sed.mass_proportional_info:
