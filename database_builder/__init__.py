@@ -718,14 +718,43 @@ def build_activate(base, fine_netzer_disk=False, all_spins=False):
             Llam = data[:,1]
             base.add_ActivatePacifici2012Gal(Pacifici2012Gal("%s%d" % (name, i), wave, Llam))
     del data, Llam, wave
-    
+    c = 3.0e18 # arbitrary units, we only care about the shape
+    # load supermassive star related templates
+    filename = activate_dir + "agn/SMS/12801311_sws.txt"
+    print("    parsing %s ..." % filename)
+    data = np.genfromtxt(filename)
+    wave_z = data[:,0] * 1000 # um -> nm
+    z_dust = 0.00021
+    wave = wave_z / (1 + z_dust)
+    freq = c / wave
+    #Lnu = data[:,1] # Jy
+    #nuLnu = Lnu * freq # is multiplied by frequency
+    #Llam = nuLnu / freq * c / wave**2
+    Llam = data[:,1]
+    # normalise so that at 12um, it is 1
+    norm = np.interp(12000.0, wave, Llam)
+    assert norm > 0, (norm, Llam)
+    Llam = Llam / norm
+    base.add_ActivateMorNetzer2012Torus(MorNetzer2012Torus('12801311_sws', wave, Llam))
+
+    for template, Z, T, L in [('SMS_T7L9_Z1m2', -2, 7, 9), ('SMS_T7L9_Zsun', 7, 9, 1)]:
+        filename = activate_dir + "agn/SMS/%s.flux" % (template)
+        print("    parsing %s ..." % filename)
+        data = np.genfromtxt(filename)
+        wave = data[:,0] / 10 # A to nm
+        Llam = data[:,1]
+        # normalise so that at 510nm, it is 1
+        norm = np.interp(510.0, wave, Llam)
+        assert norm > 0, (norm, wave, Llam)
+        Llam = Llam / norm
+        base.add_ActivateMorNetzer2012Torus(MorNetzer2012Torus(template, wave, Llam))
+
     # Mor Netzer disk templates: M, Mdot, a
     #M = ["6.0", "7.0", "8.0", "9.0"]
     #a = ["0.998", "0"]
     #Mdot = ["0.3", "0.03"]
     inc = ["0"]
-    c = 3.0e18 # arbitrary units, we only care about the shape
-    
+
     included = set()
     if fine_netzer_disk:
         print("Importing Activate NetzerDisk (fine grid, %s) ..." % ('all spins' if all_spins else 'spins a=0,0.7,0.998,-1'))
